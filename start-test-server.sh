@@ -9,8 +9,9 @@ echo "== Nebula simple Paper + Playit test =="
 echo "This is a temporary test server in your Codespace, not 24/7 hosting."
 
 if ! command -v java >/dev/null 2>&1; then
-  echo "Java is missing. Install Java 21 in this Codespace, then rerun."
-  exit 1
+  echo "Installing Java 21..."
+  sudo apt-get update
+  sudo apt-get install -y openjdk-21-jre-headless
 fi
 if ! command -v curl >/dev/null 2>&1; then
   echo "curl is required."
