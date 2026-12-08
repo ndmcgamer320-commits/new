@@ -1,0 +1,47 @@
+name: Validate Minecraft test server
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "start-test-server.sh"
+      - "README.md"
+      - ".github/workflows/validate-server.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Check startup script syntax
+        run: bash -n start-test-server.sh
+
+      - name: Check required setup steps
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q 'playit setup' start-test-server.sh
+          grep -q 'server-port=25565' start-test-server.sh || grep -q '25565' start-test-server.sh
+          grep -q 'paper.jar' start-test-server.sh
+          grep -q 'Minecraft Java (TCP)' README.md
+
+      - name: Package bootstrap files
+        run: |
+          mkdir -p bootstrap
+          cp start-test-server.sh README.md bootstrap/
+          tar -czf minecraft-test-bootstrap.tar.gz -C bootstrap .
+
+      - name: Upload bootstrap artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: minecraft-test-bootstrap
+          path: minecraft-test-bootstrap.tar.gz
+          if-no-files-found: error
+          retention-days: 7
